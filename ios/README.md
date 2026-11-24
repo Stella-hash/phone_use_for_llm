@@ -210,6 +210,10 @@ returned through MCP reach your connected client and may reach its model
 provider. This preview does not include an assistant provider, background
 worker, flight runner or app-specific reading interpretation.
 
+The optional [Turboprop wings-level example](../examples/turboprop-wings-level/README.md)
+shows how a client can read a game instrument and make a short correction using
+these tools.
+
 ## Verify
 
 ```sh
