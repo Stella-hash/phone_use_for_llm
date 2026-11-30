@@ -42,9 +42,11 @@ phone identifiers, configuration, logs, clipboard content or credentials in issu
 The MCP client receives returned text/images and may send them to its model
 provider. No extra model API is invoked by these core tools.
 
-Only source, patches and synthetic fixtures are distributed here. Building and
-running requires trusting the pinned native dependency and separately installed
-Python dependencies; see [the license boundary](THIRD_PARTY_NOTICES.md).
+The repository distributes source, patches, synthetic fixtures and a
+[numeric flight simulator trace](../examples/turboprop-wings-level/paired-traces.json)
+containing relative timings, angles, stick movements and host receipt status.
+Building and running requires trusting the pinned native dependency and separately
+installed Python dependencies. See [the license boundary](THIRD_PARTY_NOTICES.md).
 
 Use the repository's [private security reporting route](../SECURITY.md). Include
 the exact commit and a minimal synthetic reproduction, without real device data.

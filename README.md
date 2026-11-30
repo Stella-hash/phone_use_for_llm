@@ -24,8 +24,9 @@ authenticated owner and per-input approval, with explicit opt-in grants for
 appropriate games and empty sandboxes. Use a dedicated, resettable spare phone
 without real accounts or irreplaceable data, and an isolated host/network. Here,
 "disposable" describes the data and setup, not an invitation to discard hardware.
-This repository contains code and synthetic fixtures, with a fresh Git history;
-it does not import private device data, credentials or activity logs.
+The repository contains source code, synthetic fixtures and a numeric trace of
+the [paired flight simulator trials](examples/turboprop-wings-level/README.md#paired-flights).
+Raw device data, credentials and activity logs stay private.
 
 ## iPhone USB preview
 

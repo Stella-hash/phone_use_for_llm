@@ -17,7 +17,7 @@
     "start": "node --env-file-if-exists=.env dist/phone.js",
     "phone": "node --env-file-if-exists=.env dist/phone.js",
     "doctor": "node --env-file-if-exists=.env scripts/doctor.mjs",
-    "test": "node --test scripts/*.test.mjs",
+    "test": "node --test scripts/*.test.mjs examples/*/*.test.mjs",
     "owner:setup": "node scripts/owner-setup.mjs",
     "owner:approve": "node scripts/owner-approve.mjs",
     "verify:clean": "node scripts/verify-clean-start.mjs"
