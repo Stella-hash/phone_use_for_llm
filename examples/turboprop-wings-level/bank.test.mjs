@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { PNG } from 'pngjs';
 import { readBank } from './bank.mjs';
+import { runLevel } from './level.mjs';
+import { gamePorts } from './run.mjs';
 
 // Draw lines, including the scale ticks that a clipped roll marker leaves
 // behind. These fixtures contain no captured game art.
@@ -63,4 +66,33 @@ test('missing HUD tapes, competing pointers and changed geometry are unreadable'
   mark(image, 19, [[-2.1, 60.1], [2.1, 60.1], [0, 56.9], [-2.1, 60.1]]);
   assert.equal(readBank(image), null);
   assert.equal(readBank({ ...image, height: 462 }), null);
+});
+
+test('instrument marks on a blank screen or a generic banner cannot admit game input', async () => {
+  const caption = 'configured-usb-phone 的截图，1000x461 像素。\nOCR (x,y): '
+    + '"ALIGN WITH THE RUNWAY" (500,16) | "Fly through the checkpoints" (498,40)';
+  for (const withBanner of [false, true]) {
+    const image = hud({ reference: 18 });
+    for (let i = 3; i < image.data.length; i += 4) image.data[i] = 255;
+    for (const [x, y, rgb] of [[875, 360, [236, 91, 88]], [880, 372, [126, 126, 126]], [880, 404, [86, 86, 86]]]) {
+      image.data.set(rgb, 4 * (y * image.width + x));
+    }
+    if (withBanner) {
+      for (let y = 0; y < 70; y++) {
+        for (let x = 360; x < 640; x++) image.data.set([120, 155, 120], 4 * (y * image.width + x));
+      }
+    }
+    const result = { content: [{ type: 'text', text: caption },
+      { type: 'image', mimeType: 'image/png', data: PNG.sync.write(image).toString('base64') }],
+      structuredContent: { frame: { id: 'decoy', one_use: true, coordinates: 'image-pixels', width: 1000, height: 461 } } };
+    const calls = [];
+    const ports = gamePorts({ async callTool({ name }) { calls.push(name); return result; } });
+    const flight = await runLevel('level', ports);
+    assert.equal(flight.samples[0].stickVisible, true);
+    assert.ok(Math.abs(flight.samples[0].bankDeg) > 3);
+    assert.equal(flight.status, 'scene_unrecognized');
+    assert.deepEqual(flight.actions, []);
+    assert.equal(await ports.act('decoy', []), 'not_sent');
+    assert.deepEqual(calls, ['screenshot']);
+  }
 });

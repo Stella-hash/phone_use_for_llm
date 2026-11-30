@@ -5,35 +5,50 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { PNG } from 'pngjs';
 import { readBank } from './bank.mjs';
-import { neutralStickVisible, runLevel } from './level.mjs';
+import { activeSceneStop, neutralStickVisible, runLevel } from './level.mjs';
+import { alignmentPanelVisible, alignmentPhase } from './scene.mjs';
+
+export function inputReceiptStatus(result, id) {
+  const receipt = result.structuredContent?.input_receipt;
+  if (receipt?.based_on_frame_id != null && receipt.based_on_frame_id !== id) return 'unconfirmed';
+  if (receipt?.status === 'not_sent') return 'not_sent';
+  if (result.isError || receipt?.based_on_frame_id !== id || receipt.requests_started !== 1
+    || receipt.requests_acknowledged !== 1 || receipt.status !== 'sent_unverified') return 'unconfirmed';
+  return 'sent_unverified';
+}
 
 export function gamePorts(client) {
   const call = (name, args) => client.callTool({ name, arguments: args });
+  let latest;
   return {
     async observe() {
+      // A new capture invalidates the preceding local decision, even if the
+      // capture fails or a slower, earlier observation finishes afterwards.
+      const pending = Symbol();
+      latest = pending;
       const result = await call('screenshot', {});
       const frame = result.structuredContent?.frame;
-      const block = result.content?.find(item => item.type === 'image' && item.mimeType === 'image/png');
-      if (result.isError || !block || typeof frame?.id !== 'string' || !frame.id
+      const images = result.content?.filter(item => item.type === 'image');
+      if (result.isError || images?.length !== 1 || images[0].mimeType !== 'image/png' || typeof frame?.id !== 'string' || !frame.id
         || frame.one_use !== true || frame.coordinates !== 'image-pixels') {
         throw new Error('A fresh PNG screenshot and its one-use frame are required');
       }
-      const image = PNG.sync.read(Buffer.from(block.data, 'base64'));
+      const image = PNG.sync.read(Buffer.from(images[0].data, 'base64'));
       if (image.width !== frame.width || image.height !== frame.height) throw new Error('Frame size mismatch');
-      const ocr = result.content.find(item => item.type === 'text' && item.text.startsWith('Screenshot'))?.text ?? '';
-      const trainingPrompt = /LANDING TRAINING|PRESS TO CONTINUE|DO THIS NOW|Set the throttle to about/i.test(ocr);
-      return { id: frame.id, stickVisible: neutralStickVisible(image), bankDeg: readBank(image), trainingPrompt };
+      const view = { id: frame.id, stickVisible: neutralStickVisible(image), bankDeg: readBank(image),
+        phase: alignmentPhase(result.content), sceneVisible: alignmentPanelVisible(image) };
+      if (latest === pending && view.stickVisible && Number.isFinite(view.bankDeg) && !activeSceneStop(view)) {
+        latest = view.id;
+      }
+      return view;
     },
     async act(id, samples) {
+      if (typeof id !== 'string' || latest !== id) return 'not_sent';
+      latest = undefined;
       const result = await call('act', {
         steps: [{ type: 'touch', frame_id: id, samples }], observe: 'none', include_image: false,
       });
-      const receipt = result.structuredContent?.input_receipt;
-      if (receipt?.based_on_frame_id != null && receipt.based_on_frame_id !== id) return 'unconfirmed';
-      if (receipt?.status === 'not_sent') return 'not_sent';
-      if (result.isError || receipt?.based_on_frame_id !== id || receipt.requests_started !== 1
-        || receipt.requests_acknowledged !== 1 || receipt.status !== 'sent_unverified') return 'unconfirmed';
-      return 'sent_unverified';
+      return inputReceiptStatus(result, id);
     },
   };
 }

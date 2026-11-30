@@ -1,0 +1,280 @@
+{
+  "study": "Turboprop C-400 Landing, Codex-E, 2026-11-23",
+  "reportedCandidate": "phone_use_for_llm@758d65ad8fbdc1881e09eb4230e9744f1a67b710",
+  "sampleColumns": ["captureStartMs", "captureReturnedMs", "bankDeg"],
+  "trials": [
+    {
+      "setupDxPx": -25,
+      "setupHoldMs": 475,
+      "mode": "level",
+      "decisionSamples": [
+        [-907, 0, -9.5],
+        [1363, 2273, -2.5],
+        [2284, 3287, -2]
+      ],
+      "followupSamples": [
+        [3312, 4448, -2],
+        [4449, 5593, -2],
+        [5596, 6618, -2],
+        [6618, 7551, -2],
+        [7551, 8471, -2]
+      ],
+      "pulses": [
+        {"afterSample": 1, "requestedMs": 19, "receiptMs": 1363, "dxPx": 25, "holdMs": 475, "receipt": "sent_unverified"}
+      ]
+    },
+    {
+      "setupDxPx": -25,
+      "setupHoldMs": 475,
+      "mode": "fixed",
+      "decisionSamples": [
+        [-929, 0, -9.5],
+        [1679, 2579, 3],
+        [2589, 3543, 3.5],
+        [3561, 4483, 3.5],
+        [4498, 5470, 3.5],
+        [5488, 6470, 3.5],
+        [6488, 7450, 3.5],
+        [7469, 8380, 3.5],
+        [8399, 9347, 3.5]
+      ],
+      "followupSamples": [
+        [9368, 10565, 3.5],
+        [10565, 11491, 3.5],
+        [11491, 12466, 3.5],
+        [12466, 13449, 3.5],
+        [13450, 14419, 3.5]
+      ],
+      "pulses": [
+        {"afterSample": 1, "requestedMs": 10, "receiptMs": 1678, "dxPx": 25, "holdMs": 775, "receipt": "sent_unverified"}
+      ]
+    },
+    {
+      "setupDxPx": 25,
+      "setupHoldMs": 475,
+      "mode": "level",
+      "decisionSamples": [
+        [-907, 0, 8],
+        [1321, 2277, 0],
+        [2295, 3247, -0.5]
+      ],
+      "followupSamples": [
+        [3267, 4227, -0.5],
+        [4227, 5179, -0.5],
+        [5179, 6137, -0.5],
+        [6138, 7104, -0.5],
+        [7104, 8339, -0.5]
+      ],
+      "pulses": [
+        {"afterSample": 1, "requestedMs": 11, "receiptMs": 1321, "dxPx": -25, "holdMs": 400, "receipt": "sent_unverified"}
+      ]
+    },
+    {
+      "setupDxPx": 25,
+      "setupHoldMs": 475,
+      "mode": "fixed",
+      "decisionSamples": [
+        [-950, 0, 8],
+        [1714, 2658, -8],
+        [2668, 3634, -8.5],
+        [3655, 4667, -8.5],
+        [4685, 5623, -8.5],
+        [5642, 6621, -8.5],
+        [6639, 7591, -8.5],
+        [7611, 8591, -8.5],
+        [8610, 9600, -8.5]
+      ],
+      "followupSamples": [
+        [9620, 10845, -8.5],
+        [10845, 11799, -8.5],
+        [11799, 12797, -8.5],
+        [12798, 13750, -8.5],
+        [13751, 14724, -8.5]
+      ],
+      "pulses": [
+        {"afterSample": 1, "requestedMs": 19, "receiptMs": 1713, "dxPx": -25, "holdMs": 775, "receipt": "sent_unverified"}
+      ]
+    },
+    {
+      "setupDxPx": -25,
+      "setupHoldMs": 900,
+      "mode": "level",
+      "decisionSamples": [
+        [-981, 0, -19],
+        [1849, 2835, -3.5],
+        [3920, 4943, -0.5],
+        [4964, 5979, -0.5]
+      ],
+      "followupSamples": [
+        [5997, 7042, -0.5],
+        [7043, 8097, -0.5],
+        [8097, 9114, -0.5],
+        [9115, 10134, -0.5],
+        [10134, 11150, -0.5]
+      ],
+      "pulses": [
+        {"afterSample": 1, "requestedMs": 20, "receiptMs": 1848, "dxPx": 25, "holdMs": 950, "receipt": "sent_unverified"},
+        {"afterSample": 2, "requestedMs": 2855, "receiptMs": 3920, "dxPx": 25, "holdMs": 175, "receipt": "sent_unverified"}
+      ]
+    },
+    {
+      "setupDxPx": -25,
+      "setupHoldMs": 900,
+      "mode": "fixed",
+      "decisionSamples": [
+        [-965, 0, -19],
+        [1650, 2622, -6.5],
+        [2640, 3593, -6],
+        [3603, 4585, -6],
+        [4595, 5547, -6],
+        [5566, 6493, -6],
+        [6502, 7498, -6],
+        [7517, 8506, -6],
+        [8524, 9552, -6]
+      ],
+      "followupSamples": [
+        [9567, 10602, -6],
+        [10603, 11609, -6],
+        [11609, 12640, -6],
+        [12640, 13640, -6],
+        [13641, 14619, -5.5]
+      ],
+      "pulses": [
+        {"afterSample": 1, "requestedMs": 16, "receiptMs": 1650, "dxPx": 25, "holdMs": 775, "receipt": "sent_unverified"}
+      ]
+    },
+    {
+      "setupDxPx": 25,
+      "setupHoldMs": 900,
+      "mode": "level",
+      "decisionSamples": [
+        [-975, 0, 15],
+        [1674, 2658, -0.5],
+        [2676, 3668, -0.5]
+      ],
+      "followupSamples": [
+        [3687, 4978, -0.5],
+        [4979, 5984, -0.5],
+        [5985, 6950, -0.5],
+        [6950, 8007, -0.5],
+        [8008, 9025, -0.5]
+      ],
+      "pulses": [
+        {"afterSample": 1, "requestedMs": 19, "receiptMs": 1673, "dxPx": -25, "holdMs": 750, "receipt": "sent_unverified"}
+      ]
+    },
+    {
+      "setupDxPx": 25,
+      "setupHoldMs": 900,
+      "mode": "fixed",
+      "decisionSamples": [
+        [-981, 0, 15.5],
+        [1691, 2676, 0.5],
+        [2697, 3694, 0]
+      ],
+      "followupSamples": [
+        [3715, 4746, 0],
+        [4747, 5734, 0],
+        [5734, 6720, 0],
+        [6721, 7764, 0],
+        [7764, 8796, 0]
+      ],
+      "pulses": [
+        {"afterSample": 1, "requestedMs": 11, "receiptMs": 1690, "dxPx": -25, "holdMs": 775, "receipt": "sent_unverified"}
+      ]
+    },
+    {
+      "setupDxPx": -25,
+      "setupHoldMs": 1400,
+      "mode": "level",
+      "decisionSamples": [
+        [-996, 0, -30],
+        [2166, 3191, -9.5],
+        [4563, 5602, -1.5],
+        [5620, 6673, -1.5]
+      ],
+      "followupSamples": [
+        [6692, 7749, -1.5],
+        [7750, 8821, -1.5],
+        [8821, 9931, -1.5],
+        [9932, 11085, -1.5],
+        [11086, 12148, -1.5]
+      ],
+      "pulses": [
+        {"afterSample": 1, "requestedMs": 18, "receiptMs": 2165, "dxPx": 25, "holdMs": 1250, "receipt": "sent_unverified"},
+        {"afterSample": 2, "requestedMs": 3209, "receiptMs": 4562, "dxPx": 25, "holdMs": 475, "receipt": "sent_unverified"}
+      ]
+    },
+    {
+      "setupDxPx": -25,
+      "setupHoldMs": 1400,
+      "mode": "fixed",
+      "decisionSamples": [
+        [-965, 0, -30],
+        [1701, 2672, -17.5],
+        [2690, 3730, -17.5],
+        [3748, 5050, -17],
+        [5067, 6052, -17],
+        [6070, 7072, -16.5],
+        [7089, 8098, -16.5],
+        [8116, 9137, -16.5]
+      ],
+      "followupSamples": [
+        [9154, 10176, -16.5],
+        [10176, 11198, -16.5],
+        [11198, 12254, -16],
+        [12255, 13308, -16],
+        [13309, 14399, -16]
+      ],
+      "pulses": [
+        {"afterSample": 1, "requestedMs": 19, "receiptMs": 1701, "dxPx": 25, "holdMs": 775, "receipt": "sent_unverified"}
+      ]
+    },
+    {
+      "setupDxPx": 25,
+      "setupHoldMs": 1400,
+      "mode": "level",
+      "decisionSamples": [
+        [-938, 0, 24.5],
+        [2166, 3178, -1.5],
+        [3189, 4169, -1.5]
+      ],
+      "followupSamples": [
+        [4188, 5227, -1.5],
+        [5227, 6290, -1.5],
+        [6290, 7338, -1.5],
+        [7338, 8417, -1.5],
+        [8418, 9469, -1.5]
+      ],
+      "pulses": [
+        {"afterSample": 1, "requestedMs": 18, "receiptMs": 2166, "dxPx": -25, "holdMs": 1225, "receipt": "sent_unverified"}
+      ]
+    },
+    {
+      "setupDxPx": 25,
+      "setupHoldMs": 1400,
+      "mode": "fixed",
+      "decisionSamples": [
+        [-994, 0, 24.5],
+        [1670, 2662, 9],
+        [2680, 3733, 8.5],
+        [3752, 4759, 8.5],
+        [4778, 5783, 8.5],
+        [5802, 6836, 8],
+        [6855, 7885, 8],
+        [7905, 8957, 8],
+        [8966, 10032, 8]
+      ],
+      "followupSamples": [
+        [10043, 11059, 8],
+        [11060, 12129, 8],
+        [12129, 13176, 8],
+        [13176, 14329, 8],
+        [14329, 15413, 8]
+      ],
+      "pulses": [
+        {"afterSample": 1, "requestedMs": 19, "receiptMs": 1669, "dxPx": -25, "holdMs": 775, "receipt": "sent_unverified"}
+      ]
+    }
+  ]
+}

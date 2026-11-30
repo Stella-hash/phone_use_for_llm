@@ -1,8 +1,10 @@
 import { performance } from 'node:perf_hooks';
+import { setTimeout as delay } from 'node:timers/promises';
 
 const tolerance = 3;
 const actionLimit = 3;
 const windowMs = 10_000;
+const confirmationGapMs = 500;
 
 // On the 1000 × 461 layout, the neutral stick has a red button, a gray shaft
 // and a darker gray base. Check the actual target before touching its center.
@@ -31,42 +33,60 @@ export function rollPulse(bankDeg, mode) {
   return { dx, holdMs, samples };
 }
 
+export function activeSceneStop({ phase, sceneVisible }) {
+  if (phase === 'training') return 'training_prompt';
+  if (phase !== 'alignment') return 'phase_unrecognized';
+  if (sceneVisible !== true) return 'scene_unrecognized';
+  return null;
+}
+
 // One operator request, from its first screenshot to handback. A pulse always
-// includes a release. Only a subsequent independent screenshot can confirm level.
-export async function runLevel(mode, { observe, act, now = () => performance.now() }) {
+// includes a release. The confirming capture must start at least 500 ms after
+// the preceding in-band observation returned.
+export async function runLevel(mode, { observe, act, now = () => performance.now(), wait = delay }) {
   if (!['read', 'level', 'fixed'].includes(mode)) throw new Error('Choose read, level or fixed');
   const started = now();
+  const deadline = started + windowMs;
   const samples = [], actions = [], seen = new Set();
   const finish = status => ({ mode, status, samples, actions });
-  let inBand = 0;
+  let confirmAfter = null;
 
-  while (now() - started < windowMs && samples.length < 12) {
+  while (samples.length < 12) {
+    if (confirmAfter !== null) {
+      const remaining = confirmAfter - now();
+      if (remaining > 0) await wait(Math.ceil(remaining));
+    }
     const before = now();
+    if (before >= deadline) return finish('time_limit');
     let view;
     try { view = await observe(); }
     catch { return finish('observation_failed'); }
-    const { id, bankDeg, stickVisible, trainingPrompt } = view;
+    const received = now();
+    const { id, bankDeg, stickVisible } = view;
     if (!id || seen.has(id)) return finish('frame_not_fresh');
     seen.add(id);
-    const elapsedMs = Math.round(now() - started);
-    samples.push({ elapsedMs, bankDeg, stickVisible });
-    if (!stickVisible) return finish('stick_unavailable');
+    samples.push({ captureStartedMs: Math.round(before - started), elapsedMs: Math.round(received - started),
+      bankDeg, stickVisible });
+    if (stickVisible !== true) return finish('stick_unavailable');
     if (!Number.isFinite(bankDeg)) return finish('bank_unreadable');
     if (mode === 'read') return finish('read');
-    if (trainingPrompt) return finish('training_prompt');
-    if (elapsedMs >= windowMs) return finish('time_limit');
-    if (now() - before > 2500) return finish('observation_too_slow');
+    const sceneStop = activeSceneStop(view);
+    if (sceneStop) return finish(sceneStop);
+    if (received >= deadline) return finish('time_limit');
+    if (received - before > 2500) return finish('observation_too_slow');
     if (Math.abs(bankDeg) > 35) return finish('outside_bank_range');
 
     if (Math.abs(bankDeg) <= tolerance) {
-      if (++inBand === 2) return finish('level_observed_twice');
+      if (confirmAfter !== null && before >= confirmAfter) return finish('level_observed_twice');
+      confirmAfter = received + confirmationGapMs;
+      if (confirmAfter >= deadline) return finish('time_limit');
       continue;
     }
-    inBand = 0;
+    confirmAfter = null;
     if (mode === 'fixed' && actions.length) continue;
     if (actions.length >= actionLimit) return finish('action_limit');
     const pulse = rollPulse(bankDeg, mode);
-    if (elapsedMs + pulse.holdMs + 1000 > windowMs) return finish('time_limit');
+    if (now() + pulse.holdMs + 1000 > deadline) return finish('time_limit');
     const action = { sample: samples.length, dx: pulse.dx, holdMs: pulse.holdMs, receipt: 'unknown' };
     actions.push(action);
     try { action.receipt = await act(id, pulse.samples); }
@@ -74,5 +94,5 @@ export async function runLevel(mode, { observe, act, now = () => performance.now
     if (action.receipt === 'not_sent') return finish('input_not_sent');
     if (action.receipt !== 'sent_unverified') return finish('input_uncertain');
   }
-  return finish(samples.length >= 12 ? 'sample_limit' : 'time_limit');
+  return finish('sample_limit');
 }
