@@ -1,35 +1,40 @@
 // The native screenshot's caption is localized. Its same-image OCR rows use
 // JSON-quoted text and pixel centers in either language. Other text blocks
 // include the frame metadata and history from previous sessions.
-export function alignmentPhase(content) {
-  let aligned = false;
+export function alignmentPhase(content, frame) {
+  const prefix = 'OCR (x,y): ';
+  let rows;
   for (const block of content) {
     if (block.type !== 'text' || typeof block.text !== 'string') continue;
     if (/^\s*[\[{]/.test(block.text)) continue; // Native frame and session metadata.
-    for (const line of block.text.split('\n')) {
-      const prefix = 'OCR (x,y): ';
-      if (!line.startsWith(prefix)) continue;
-      const rows = line.slice(prefix.length);
-      if (!rows || rows.endsWith(' | ')) return 'unknown';
-      let title = false, instruction = false;
-      const record = /("(?:[^"\\]|\\.)*") \((\d+),(\d+)\)(?: \| |$)/gy;
-      while (record.lastIndex < rows.length) {
-        const match = record.exec(rows);
-        if (!match) return 'unknown';
-        let label;
-        try { label = JSON.parse(match[1]).normalize('NFKC').trim().replace(/\s+/g, ' ').toUpperCase(); }
-        catch { return 'unknown'; }
-        if (/LANDING TRAINING|PRESS TO CONTINUE|DO THIS NOW|SET THE THROTTLE|SLOW DOWN|LEVEL PAUSED|LEVEL FAILED/.test(label)) {
-          return 'training';
-        }
-        const x = Number(match[2]), y = Number(match[3]);
-        if (label === 'ALIGN WITH THE RUNWAY' && x >= 480 && x <= 520 && y >= 9 && y <= 23) title = true;
-        if (/\bCHECKPOINTS\b/.test(label) && x >= 460 && x <= 540 && y >= 32 && y <= 47) instruction = true;
-      }
-      if (title && instruction) aligned = true;
+    const lines = block.text.split(/\r?\n/);
+    const size = /^Screenshot of configured-usb-phone, (\d+)x(\d+) px\.$/.exec(lines[0])
+      ?? /^configured-usb-phone 的截图，(\d+)x(\d+) 像素。$/.exec(lines[0]);
+    if (!size) {
+      if (lines.some(line => line.startsWith(prefix))) return 'unknown';
+      continue;
     }
+    if (rows !== undefined || Number(size[1]) !== frame?.width || Number(size[2]) !== frame?.height
+      || lines.length !== 2 || !lines[1].startsWith(prefix)) return 'unknown';
+    rows = lines[1].slice(prefix.length);
   }
-  return aligned ? 'alignment' : 'unknown';
+  if (!rows || rows.endsWith(' | ')) return 'unknown';
+  let title = false, instruction = false;
+  const record = /("(?:[^"\\]|\\.)*") \((\d+),(\d+)\)(?: \| |$)/gy;
+  while (record.lastIndex < rows.length) {
+    const match = record.exec(rows);
+    if (!match) return 'unknown';
+    let label;
+    try { label = JSON.parse(match[1]).normalize('NFKC').trim().replace(/\s+/g, ' ').toUpperCase(); }
+    catch { return 'unknown'; }
+    if (/LANDING TRAINING|PRESS TO CONTINUE|DO THIS NOW|SET THE THROTTLE|SLOW DOWN|LEVEL PAUSED|LEVEL FAILED/.test(label)) {
+      return 'training';
+    }
+    const x = Number(match[2]), y = Number(match[3]);
+    if (label === 'ALIGN WITH THE RUNWAY' && x >= 480 && x <= 520 && y >= 9 && y <= 23) title = true;
+    if (/\bCHECKPOINTS\b/.test(label) && x >= 460 && x <= 540 && y >= 32 && y <= 47) instruction = true;
+  }
+  return title && instruction ? 'alignment' : 'unknown';
 }
 
 // Look for the rendered instruction card as well as reading its words. Its

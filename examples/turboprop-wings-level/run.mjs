@@ -36,7 +36,7 @@ export function gamePorts(client) {
       const image = PNG.sync.read(Buffer.from(images[0].data, 'base64'));
       if (image.width !== frame.width || image.height !== frame.height) throw new Error('Frame size mismatch');
       const view = { id: frame.id, stickVisible: neutralStickVisible(image), bankDeg: readBank(image),
-        phase: alignmentPhase(result.content), sceneVisible: alignmentPanelVisible(image) };
+        phase: alignmentPhase(result.content, frame), sceneVisible: alignmentPanelVisible(image) };
       if (latest === pending && view.stickVisible && Number.isFinite(view.bankDeg) && !activeSceneStop(view)) {
         latest = view.id;
       }

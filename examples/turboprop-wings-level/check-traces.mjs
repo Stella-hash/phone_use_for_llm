@@ -29,7 +29,13 @@ function summarize(trial) {
   const [, zero, initialBank] = samples[0];
   assert.equal(zero, 0, 'Origin must be the first returned decision frame');
   assert(Math.sign(initialBank) === Math.sign(setupDxPx) && Math.abs(initialBank) > 3, 'Invalid starting bank');
-  assert(previousReturn > 7000, 'Observation coverage must extend past the comparison window');
+  const firstPastWindow = samples.findIndex(([, end]) => end > 7000);
+  assert(firstPastWindow > 0, 'Observation coverage must extend past the comparison window');
+  const lastInWindow = samples[firstPastWindow - 1][1];
+  // The published endpoint range is rounded to tenths of a second. The
+  // earliest observed endpoint is 5979 ms, which displays as 6.0 seconds.
+  assert(lastInWindow >= 5950 && samples[firstPastWindow][1] - lastInWindow <= 1100,
+    'Missing adjacent capture coverage at the seven-second endpoint');
 
   // These flights used the November 23 pulse law and the original two-frame
   // endpoint. Keep the historical evidence independent of later controller edits.
@@ -74,7 +80,8 @@ const seconds = value => value === null ? '—' : `${(value / 1000).toFixed(1)} 
 export function pairedTable(trace) {
   exactFields(trace, ['study', 'reportedCandidate', 'sampleColumns', 'trials']);
   assert.equal(trace.study, 'Turboprop C-400 Landing, Codex-E, 2026-11-23');
-  assert.match(trace.reportedCandidate, /^phone_use_for_llm@[0-9a-f]{40}$/);
+  assert.equal(trace.reportedCandidate, 'phone_use_for_llm@758d65ad8fbdc1881e09eb4230e9744f1a67b710',
+    'Unexpected historical candidate');
   assert.deepEqual(trace.sampleColumns, ['captureStartMs', 'captureReturnedMs', 'bankDeg']);
   assert.equal(trace.trials.length, 12, 'Expected six paired conditions');
   const results = new Map();

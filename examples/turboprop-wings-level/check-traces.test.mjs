@@ -10,6 +10,21 @@ test('the twelve archived traces reproduce the published six-pair table', () => 
   verifyTable(pairedTable(trace), readme);
 });
 
+test('the comparison requires the original candidate and adjacent samples around seven seconds', () => {
+  const wrongCandidate = structuredClone(trace);
+  wrongCandidate.reportedCandidate = 'phone_use_for_llm@' + '0'.repeat(40);
+  assert.throws(() => pairedTable(wrongCandidate), /historical candidate/);
+
+  const early = structuredClone(trace);
+  early.trials[0].followupSamples = early.trials[0].followupSamples.filter(([, end]) => end > 7000);
+  assert.throws(() => pairedTable(early), /endpoint/);
+
+  const late = structuredClone(trace);
+  const followup = late.trials[0].followupSamples;
+  followup.splice(followup.findIndex(([, end]) => end > 7000), 1);
+  assert.throws(() => pairedTable(late), /endpoint/);
+});
+
 test('the comparison rejects incomplete pairs, a mismatched pulse, or incomplete time coverage', () => {
   const duplicate = structuredClone(trace);
   duplicate.trials[1] = duplicate.trials[0];

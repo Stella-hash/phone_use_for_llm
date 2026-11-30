@@ -120,9 +120,12 @@ status/archive metadata in `structuredContent`. Original source IDs, native pare
 relationships and sparse fields remain recoverable. Local detail reads use the
 same archived snapshot. No provider call is part of this compression.
 
-The export excludes device captures, identifiers, private history, assistant
-providers, background agents and application/game-specific experiments. It ships
-no native executable, Python environment or combined runtime. See the separate
+The November 14 iOS preview excluded application-specific experiments. The
+November 30 update includes the optional [Turboprop client and its numeric trial
+trace](../examples/turboprop-wings-level/README.md) under `examples/`. Raw device
+captures, identifiers, activity logs and private history stay outside the source
+export, as do assistant providers and background agents. It ships no native
+executable, Python environment or combined runtime. See the separate
 [iOS trust boundary](../ios/SECURITY.md) and [dependency notices](../ios/THIRD_PARTY_NOTICES.md).
 Android authorization and owner-signing claims do not cover this host.
 
